@@ -1,0 +1,219 @@
+function main(
+    workbook: ExcelScript.Workbook,
+    provinciaScelta: number = 88,
+    quantita: number = 10
+): string[] {
+    // Validazioni
+    if (!Number.isInteger(provinciaScelta) || provinciaScelta < 1 || provinciaScelta > 97) {
+        throw new Error("provinciaScelta deve essere un intero compreso tra 1 e 97.");
+    }
+
+    if (!Number.isInteger(quantita) || quantita < 1 || quantita > 100) {
+        throw new Error("quantita deve essere un intero compreso tra 1 e 100.");
+    }
+
+    // Dati province + codici ufficio
+    const province: { [key: number]: { nome: string; codiceUfficio: string } } = {
+        1: { nome: "AGRIGENTO", codiceUfficio: "084" },
+        2: { nome: "ALESSANDRIA", codiceUfficio: "006" },
+        3: { nome: "ANCONA", codiceUfficio: "042" },
+        4: { nome: "AOSTA", codiceUfficio: "007" },
+        5: { nome: "AREZZO", codiceUfficio: "051" },
+        6: { nome: "ASCOLI PICENO", codiceUfficio: "044" },
+        7: { nome: "ASTI", codiceUfficio: "005" },
+        8: { nome: "AVELLINO", codiceUfficio: "064" },
+        9: { nome: "BARI", codiceUfficio: "072" },
+        10: { nome: "BELLUNO", codiceUfficio: "025" },
+        11: { nome: "BENEVENTO", codiceUfficio: "062" },
+        12: { nome: "BERGAMO", codiceUfficio: "016" },
+        13: { nome: "BOLZANO", codiceUfficio: "021" },
+        14: { nome: "BRESCIA I", codiceUfficio: "017" },
+        15: { nome: "BRESCIA II", codiceUfficio: "098" },
+        16: { nome: "BRINDISI", codiceUfficio: "074" },
+        17: { nome: "CAGLIARI", codiceUfficio: "092" },
+        18: { nome: "CALTANISSETTA", codiceUfficio: "085" },
+        19: { nome: "CAMPOBASSO", codiceUfficio: "070" },
+        20: { nome: "CASERTA", codiceUfficio: "061" },
+        21: { nome: "CATANIA", codiceUfficio: "087" },
+        22: { nome: "CATANZARO", codiceUfficio: "079" },
+        23: { nome: "CHIETI", codiceUfficio: "069" },
+        24: { nome: "COMO", codiceUfficio: "013" },
+        25: { nome: "COSENZA", codiceUfficio: "078" },
+        26: { nome: "CREMONA", codiceUfficio: "019" },
+        27: { nome: "CUNEO", codiceUfficio: "004" },
+        28: { nome: "ENNA", codiceUfficio: "086" },
+        29: { nome: "FERRARA", codiceUfficio: "038" },
+        30: { nome: "FIRENZE I", codiceUfficio: "048" },
+        31: { nome: "FIRENZE II", codiceUfficio: "097" },
+        32: { nome: "FOGGIA", codiceUfficio: "071" },
+        33: { nome: "FORLI'", codiceUfficio: "040" },
+        34: { nome: "FROSINONE", codiceUfficio: "060" },
+        35: { nome: "GENOVA I", codiceUfficio: "010" },
+        36: { nome: "GENOVA II", codiceUfficio: "099" },
+        37: { nome: "GORIZIA", codiceUfficio: "031" },
+        38: { nome: "GROSSETO", codiceUfficio: "053" },
+        39: { nome: "IMPERIA", codiceUfficio: "008" },
+        40: { nome: "ISERNIA", codiceUfficio: "094" },
+        41: { nome: "LA SPEZIA", codiceUfficio: "011" },
+        42: { nome: "LATINA", codiceUfficio: "059" },
+        43: { nome: "LECCE", codiceUfficio: "075" },
+        44: { nome: "LIVORNO", codiceUfficio: "049" },
+        45: { nome: "LUCCA", codiceUfficio: "046" },
+        46: { nome: "MACERATA", codiceUfficio: "043" },
+        47: { nome: "MANTOVA", codiceUfficio: "020" },
+        48: { nome: "MASSA CARRARA", codiceUfficio: "045" },
+        49: { nome: "MATERA", codiceUfficio: "077" },
+        50: { nome: "MESSINA", codiceUfficio: "083" },
+        51: { nome: "MILANO I", codiceUfficio: "015" },
+        52: { nome: "MILANO II", codiceUfficio: "096" },
+        53: { nome: "MODENA", codiceUfficio: "036" },
+        54: { nome: "NAPOLI I", codiceUfficio: "063" },
+        55: { nome: "NAPOLI II", codiceUfficio: "121" },
+        56: { nome: "NOVARA", codiceUfficio: "003" },
+        57: { nome: "NUORO", codiceUfficio: "091" },
+        58: { nome: "PADOVA", codiceUfficio: "028" },
+        59: { nome: "PALERMO", codiceUfficio: "082" },
+        60: { nome: "PARMA", codiceUfficio: "034" },
+        61: { nome: "PAVIA", codiceUfficio: "018" },
+        62: { nome: "PERUGIA", codiceUfficio: "054" },
+        63: { nome: "PESARO", codiceUfficio: "041" },
+        64: { nome: "PESCARA", codiceUfficio: "068" },
+        65: { nome: "PIACENZA", codiceUfficio: "033" },
+        66: { nome: "PISA", codiceUfficio: "050" },
+        67: { nome: "PISTOIA", codiceUfficio: "047" },
+        68: { nome: "PORDENONE", codiceUfficio: "093" },
+        69: { nome: "POTENZA", codiceUfficio: "076" },
+        70: { nome: "RAGUSA", codiceUfficio: "088" },
+        71: { nome: "RAVENNA", codiceUfficio: "039" },
+        72: { nome: "REGGIO CALABRIA", codiceUfficio: "080" },
+        73: { nome: "REGGIO EMILIA", codiceUfficio: "035" },
+        74: { nome: "ROMA I", codiceUfficio: "058" },
+        75: { nome: "ROMA II", codiceUfficio: "100" },
+        76: { nome: "ROVIGO", codiceUfficio: "029" },
+        77: { nome: "SALERNO", codiceUfficio: "065" },
+        78: { nome: "SASSARI", codiceUfficio: "090" },
+        79: { nome: "SAVONA", codiceUfficio: "009" },
+        80: { nome: "SIENA", codiceUfficio: "052" },
+        81: { nome: "SIRACUSA", codiceUfficio: "089" },
+        82: { nome: "SONDRIO", codiceUfficio: "014" },
+        83: { nome: "TARANTO", codiceUfficio: "073" },
+        84: { nome: "TERAMO", codiceUfficio: "067" },
+        85: { nome: "TERNI", codiceUfficio: "055" },
+        86: { nome: "TORINO", codiceUfficio: "001" },
+        87: { nome: "TRAPANI", codiceUfficio: "081" },
+        88: { nome: "TRENTO", codiceUfficio: "022" },
+        89: { nome: "TREVISO", codiceUfficio: "026" },
+        90: { nome: "TRIESTE", codiceUfficio: "032" },
+        91: { nome: "UDINE", codiceUfficio: "030" },
+        92: { nome: "VARESE", codiceUfficio: "012" },
+        93: { nome: "VENEZIA", codiceUfficio: "027" },
+        94: { nome: "VERCELLI", codiceUfficio: "002" },
+        95: { nome: "VERONA", codiceUfficio: "023" },
+        96: { nome: "VICENZA", codiceUfficio: "024" },
+        97: { nome: "VITERBO", codiceUfficio: "056" }
+    };
+
+    const provincia = province[provinciaScelta];
+    const codiceUfficio = provincia.codiceUfficio;
+
+    // Crea o riusa il foglio di output
+    const nomeFoglio = "Risultato_scegli_prov";
+    let ws = workbook.getWorksheet(nomeFoglio);
+
+    if (!ws) {
+        ws = workbook.addWorksheet(nomeFoglio);
+    } else {
+        const used = ws.getUsedRange();
+        if (used) {
+            used.clear(ExcelScript.ClearApplyTo.all);
+        }
+    }
+
+    // Intestazione informazioni selezione provincia
+    ws.getRange("A1").setValue(`Risultato partite iva provincia ${provincia.nome}`);
+    ws.getRange("A2").setValue("Indice provincia");
+    ws.getRange("B2").setValue(provinciaScelta);
+
+    ws.getRange("A3").setValue("Provincia");
+    ws.getRange("B3").setValue(provincia.nome);
+
+    ws.getRange("A4").setValue("Codice ufficio");
+    ws.getRange("B4").setValue(codiceUfficio);
+
+    ws.getRange("A6").setValue("N.");
+    ws.getRange("B6").setValue("Partita IVA generata");
+
+    const risultati: string[] = [];
+
+    for (let i = 1; i <= quantita; i++) {
+        const iva = calcolaIva(codiceUfficio);
+        risultati.push(iva);
+
+        ws.getCell(5 + i, 0).setValue(i);     // colonna A
+        ws.getCell(5 + i, 1).setNumberFormat("00000000000");
+        ws.getCell(5 + i, 1).setValue(iva);   // colonna B
+    }
+
+    // Formattazione minima
+    ws.getRange("A1:B6").getFormat().getFont().setBold(true);
+    ws.getUsedRange()?.getFormat().autofitColumns();
+
+    return risultati;
+}
+
+function checkNumber(a: number, b: number): number {
+    const somma = a + b;
+    const risultato = somma % 10;
+    return risultato > 0 ? 10 - risultato : 0;
+}
+
+function numDispari(n: string): number {
+    const dispari = n.substring(0, 11);
+    let b = 0;
+
+    for (let i = 0; i < dispari.length; i += 2) {
+        if (dispari[i] === "0") {
+            continue;
+        }
+        b += parseInt(dispari[i], 10);
+    }
+
+    return b;
+}
+
+function numPari(n: string): number {
+    let b = 0;
+    let numero = 0;
+    const strNumero = n.substring(0, 11);
+
+    for (let i = 1; i < strNumero.length; i += 2) {
+        if (strNumero[i] === "0") {
+            continue;
+        }
+
+        let a = parseInt(strNumero[i], 10);
+        a *= 2;
+
+        if (a > 9) {
+            b = a - 9;
+        } else {
+            b = a;
+        }
+
+        numero += b;
+    }
+
+    return numero;
+}
+
+function calcolaIva(prov: string): string {
+    const progressivo = Math.floor(Math.random() * 845368).toString();
+    const progressivoPadded = progressivo.padStart(7, "0");
+
+    const base = progressivoPadded + prov; // 10 cifre
+    const p = numPari(base);
+    const d = numDispari(base);
+    const c = checkNumber(p, d);
+
+    return base + c.toString();
+}
