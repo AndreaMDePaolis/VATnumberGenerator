@@ -110,7 +110,8 @@ function main(
         94: { nome: "VERCELLI", codiceUfficio: "002" },
         95: { nome: "VERONA", codiceUfficio: "023" },
         96: { nome: "VICENZA", codiceUfficio: "024" },
-        97: { nome: "VITERBO", codiceUfficio: "056" }
+        97: { nome: "VITERBO", codiceUfficio: "056" },
+        98: { nome: "BOLOGNA", codiceUfficio: "037" }
     };
 
     const provincia = province[provinciaScelta];
